@@ -39,7 +39,17 @@ jobs:
         run: |
           mkdir -p ~/Arduino/libraries
           git clone --depth 1 --branch 1.4.2 https://github.com/h2zero/NimBLE-Arduino.git ~/Arduino/libraries/NimBLE-Arduino
-          git clone --depth 1 --branch 0.5.4 https://github.com/lemmingDev/ESP32-BLE-Gamepad.git ~/Arduino/libraries/ESP32-BLE-Gamepad
+          TAG=$(git ls-remote --tags --refs https://github.com/lemmingDev/ESP32-BLE-Gamepad.git | awk -F/ '{print $3}' | grep -E '^v?0\.5\.[0-9]+(\.[0-9]+)?$' | sort -V | tail -n 1 || true)
+          if [ -z "$TAG" ]; then
+            TAG=$(git ls-remote --tags --refs https://github.com/lemmingDev/ESP32-BLE-Gamepad.git | awk -F/ '{print $3}' | grep -E '^v?0\.6\.[0-9]+(\.[0-9]+)?$' | sort -V | tail -n 1 || true)
+          fi
+          if [ -z "$TAG" ]; then
+            echo "Uygun etiket bulunamadi. Mevcut etiketler:"
+            git ls-remote --tags --refs https://github.com/lemmingDev/ESP32-BLE-Gamepad.git
+            exit 1
+          fi
+          echo "Secilen ESP32-BLE-Gamepad etiketi: $TAG"
+          git clone --depth 1 --branch "$TAG" https://github.com/lemmingDev/ESP32-BLE-Gamepad.git ~/Arduino/libraries/ESP32-BLE-Gamepad
 
       - name: Gamepad kodunu derle
         run: |
